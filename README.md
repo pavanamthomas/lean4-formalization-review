@@ -1,21 +1,12 @@
-# Lean 4 Formalization Review
+# lean4-formalization-review
 
-A public Lean 4 + mathlib library of review cases for mathematical
-formalizations, with emphasis on semantic errors that survive compilation.
+Forty review cases for mathematical formalizations, aimed at errors that survive `lake build`.
 
-The project separates five judgments that a compile-or-fail check often
-collapses:
+Incorrect candidates live only in comments or documentation. Every executable theorem is expected to compile without placeholders. No `sorry`, `admit`, or custom `axiom` in project sources.
 
-1. Lean compilation correctness
-2. Mathematical statement faithfulness
-3. Proof correctness
-4. Hidden or missing assumptions
-5. Statements that are accidentally stronger, weaker, or vacuous
+A green compile is evidence of well-typed Lean. It is not evidence that the statement matches the intended mathematics. The files separate compilation from faithfulness, from proof correctness, from missing hypotheses, and from statements that came out stronger, weaker, or vacuous.
 
-Incorrect candidate formalizations appear only in comments or documentation.
-Every executable theorem is expected to compile without placeholders.
-
-## Pinned toolchain
+## Toolchain
 
 | Item | Pin |
 | --- | --- |
@@ -23,11 +14,9 @@ Every executable theorem is expected to compile without placeholders.
 | mathlib | tag `v4.33.0` |
 | mathlib revision | `db584cd6d46c92f209a44c0f1c829460d327499d` |
 
-These pins live in `lean-toolchain`, `lakefile.toml`, and
-`lake-manifest.json`. Do not treat an unpinned `master` checkout as the
-project dependency.
+Pins live in `lean-toolchain`, `lakefile.toml`, and `lake-manifest.json`. An unpinned `master` checkout is not this project.
 
-## Repository layout
+## Layout
 
 ```
 FormalizationReview.lean
@@ -43,13 +32,11 @@ CASE_INDEX.md
 AUDIT_CHECKLIST.md
 scripts/build_and_check.sh
 scripts/check_no_sorry.sh
-.github/workflows/ci.yml
 ```
 
-## Case catalogue
+## Cases
 
-There are 40 executable review cases. The index in `CASE_INDEX.md` lists
-each case, its defect class, and the Lean identifiers that implement it.
+`CASE_INDEX.md` lists each case, its defect class, and the Lean identifiers.
 
 | Module | Cases | Focus |
 | --- | --- | --- |
@@ -61,61 +48,22 @@ each case, its defect class, and the Lean identifiers that implement it.
 | `StatementFaithfulness` | CASE-33–36 | Compilation versus meaning |
 | `ReviewerCases` | CASE-37–40 | Composition, `ContinuousAt`, empty sets, strict inequality |
 
-Covered themes include domain mistakes, missing nonzero hypotheses,
-positivity and square roots, inequalities, equality, functions,
-injectivity and surjectivity, sets, finite versus infinite domains,
-existentials, uniqueness, quantifier order, implication direction,
-iff versus implication, vacuous truth, hidden typeclasses, coercions,
-continuity, limits, algebra, logical equivalence, over-strong and
-under-strong formalizations, unnecessary assumptions, missing
-assumptions, and counterexample-guided repair.
+CASE-09 encodes metric ε-δ as a custom `MetricLimit` (and the swapped-quantifier cousin `LocallyConstantLimit`). Those definitions are not proved equivalent to mathlib `Tendsto f (𝓝 a) (𝓝 L)`.
+
+Each major case records intent, a candidate (comment only), a verdict, a defect class, why the candidate is wrong, a counterexample when practical, a corrected statement, a compiling proof, and a short note.
 
 ## Build
 
-Requires [elan](https://github.com/leanprover/elan). From the repository
-root:
+Requires [elan](https://github.com/leanprover/elan).
 
 ```bash
 lake exe cache get
 lake build
 ```
 
-`lake exe cache get` downloads mathlib oleans for the pinned revision.
-Do not report a successful build unless `lake build` actually succeeds.
+Full local validation: `bash scripts/build_and_check.sh` (placeholder rejection, then `lake build`).
 
-Full local validation:
-
-```bash
-bash scripts/build_and_check.sh
-```
-
-That script rejects `sorry`, `admit`, and custom `axiom` declarations in
-project sources, then runs `lake build`.
-
-## Review method
-
-Each major case records:
-
-- natural-language intent
-- candidate formalization (comment only)
-- verdict
-- defect classification
-- why the candidate is wrong or risky
-- a counterexample or diagnostic when practical
-- a corrected Lean statement
-- a compiling proof
-- a faithfulness justification
-- a reviewer note
-
-A green compile is evidence only of well-typed Lean. It is not evidence
-that the statement matches the intended mathematics.
-
-## Continuous integration
-
-`.github/workflows/ci.yml` runs on pushes and pull requests to `main`.
-It checks out the repository, rejects `sorry` and `admit`, and builds
-with `leanprover/lean-action@v1` (`build: true`, `nanoda: false`,
-mathlib cache enabled).
+CI on `main` checks out the repository, rejects `sorry` and `admit`, and builds with `leanprover/lean-action@v1` (`build: true`, `nanoda: false`, mathlib cache enabled).
 
 ## License
 
